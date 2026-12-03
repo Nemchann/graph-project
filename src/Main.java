@@ -55,15 +55,16 @@ public class Main {
 
             switch (choice) {
                 case "1" -> loadGraph();
-                case "2" -> printGraph();
-                case "3" -> runDFS();
-                case "4" -> runBFS();
-                case "5" -> runDijkstra();
-                case "6" -> runEccentricities();
-                case "7" -> runEulerCycle();
-                case "8" -> runHamiltonCycle();
-                case "9" -> runColoring();
-                case "10" -> runIndividualTask();
+                case "2" -> manageGraph();
+                case "3" -> printGraph();
+                case "4" -> runDFS();
+                case "5" -> runBFS();
+                case "6" -> runDijkstra();
+                case "7" -> runEccentricities();
+                case "8" -> runEulerCycle();
+                case "9" -> runHamiltonCycle();
+                case "10" -> runColoring();
+                case "11" -> runIndividualTask();
                 case "0" -> {
                     running = false;
                     System.out.println("Выход.");
@@ -76,15 +77,16 @@ public class Main {
     private static void printMenu() {
         System.out.println("---------- МЕНЮ ----------");
         System.out.println(" 1. Загрузить граф из файла");
-        System.out.println(" 2. Вывести граф (матрица / списки смежности)");
-        System.out.println(" 3. Обход в глубину (DFS)");
-        System.out.println(" 4. Обход в ширину (BFS)");
-        System.out.println(" 5. Алгоритм Дейкстры");
-        System.out.println(" 6. Эксцентриситеты, диаметр, радиус");
-        System.out.println(" 7. Эйлеров цикл");
-        System.out.println(" 8. Гамильтонов цикл");
-        System.out.println(" 9. Раскраска графа");
-        System.out.println("10. Индивидуальное задание №13 (проверка цикла)");
+        System.out.println(" 2. Управление графом (добавить/удалить вершины и рёбра)");
+        System.out.println(" 3. Вывести граф (матрица / списки смежности)");
+        System.out.println(" 4. Обход в глубину (DFS)");
+        System.out.println(" 5. Обход в ширину (BFS)");
+        System.out.println(" 6. Алгоритм Дейкстры");
+        System.out.println(" 7. Эксцентриситеты, диаметр, радиус");
+        System.out.println(" 8. Эйлеров цикл");
+        System.out.println(" 9. Гамильтонов цикл");
+        System.out.println("10. Раскраска графа");
+        System.out.println("11. Индивидуальное задание №13 (проверка цикла)");
         System.out.println(" 0. Выход");
         System.out.println("--------------------------");
     }
@@ -483,5 +485,85 @@ public class Main {
                 + ", |V|=" + currentGraph.vertexCount()
                 + ", C=" + components
                 + " (|V| - C = " + (currentGraph.vertexCount() - components) + ")";
+    }
+
+    private static void manageGraph() {
+        boolean managing = true;
+        while (managing) {
+            System.out.println("\n--- Управление графом ---");
+            System.out.println("1. Создать новый пустой граф");
+            System.out.println("2. Добавить вершину");
+            System.out.println("3. Удалить вершину");
+            System.out.println("4. Добавить ребро");
+            System.out.println("5. Удалить ребро");
+            System.out.println("0. Назад в главное меню");
+
+            String choice = readLine("Ваш выбор: ").trim();
+
+            switch (choice) {
+                case "1" -> {
+                    System.out.print("Граф ориентированный? (y/n): ");
+                    String ans = scanner.nextLine().trim().toLowerCase();
+                    boolean directed = ans.equals("y") || ans.equals("yes");
+                    currentGraph = new model.AdjacencyListGraph(directed);
+                    System.out.println("Создан новый пустой граф.");
+                }
+                case "2" -> {
+                    int id = readInt("Введите ID новой вершины: ");
+                    // Проверяем, нет ли уже такой вершины
+                    if (algorithms.GraphTraversal.findVertexById(currentGraph, id) != null) {
+                        System.out.println("Вершина с ID " + id + " уже существует!");
+                    } else {
+                        currentGraph.addVertex(new model.Vertex(id));
+                        System.out.println("Вершина " + id + " добавлена.");
+                    }
+                }
+                case "3" -> {
+                    int id = readInt("Введите ID вершины для удаления: ");
+                    model.Vertex v = algorithms.GraphTraversal.findVertexById(currentGraph, id);
+                    if (v == null) {
+                        System.out.println("Вершина с ID " + id + " не найдена.");
+                    } else {
+                        currentGraph.removeVertex(v);
+                        System.out.println("Вершина " + id + " и все её рёбра удалены.");
+                    }
+                }
+                case "4" -> {
+                    int u = readInt("ID первой вершины: ");
+                    int vId = readInt("ID второй вершины: ");
+                    model.Vertex v1 = algorithms.GraphTraversal.findVertexById(currentGraph, u);
+                    model.Vertex v2 = algorithms.GraphTraversal.findVertexById(currentGraph, vId);
+
+                    if (v1 == null || v2 == null) {
+                        System.out.println("Одна из вершин не существует. Сначала добавьте их.");
+                    } else if (currentGraph.containsEdge(v1, v2)) {
+                        System.out.println("Ребро между этими вершинами уже есть.");
+                    } else {
+                        System.out.print("Введите вес ребра (по умолчанию 1): ");
+                        String wStr = scanner.nextLine().trim();
+                        double weight = wStr.isEmpty() ? 1.0 : Double.parseDouble(wStr);
+                        currentGraph.addEdge(v1, v2, weight);
+                        System.out.println("Ребро " + u + " — " + vId + " (вес " + weight + ") добавлено.");
+                    }
+                }
+                case "5" -> {
+                    int u = readInt("ID первой вершины: ");
+                    int vId = readInt("ID второй вершины: ");
+                    model.Vertex v1 = algorithms.GraphTraversal.findVertexById(currentGraph, u);
+                    model.Vertex v2 = algorithms.GraphTraversal.findVertexById(currentGraph, vId);
+
+                    if (v1 == null || v2 == null) {
+                        System.out.println("Одна из вершин не существует.");
+                    } else if (!currentGraph.containsEdge(v1, v2)) {
+                        System.out.println("Ребро между этими вершинами не найдено.");
+                    } else {
+                        currentGraph.removeEdge(v1, v2);
+                        System.out.println("Ребро удалено.");
+                    }
+                }
+                case "0" -> managing = false;
+                default -> System.out.println("Неверный выбор.");
+            }
+        }
     }
 }
